@@ -1,0 +1,26 @@
+[{
+  "parentPhenomenon": "Question list",
+  "childPhenomenonList": [
+    {
+      "parentPhenomenon": "Unable to connect WIFI"
+    },
+    {
+      "parentPhenomenon": "Unable to connect Bluetooth"
+    },
+    {
+      "parentPhenomenon": "Unable to connect ECU"
+    },
+    {
+      "parentPhenomenon": "Brush failure"
+    },
+    {
+      "parentPhenomenon": "Trouble code Question"
+    },
+    {
+      "parentPhenomenon": "Crash"
+    },
+    {
+      "parentPhenomenon": "Other Question"
+    }
+  ]
+}]

@@ -1,0 +1,26 @@
+[{
+  "parentPhenomenon": "问题集合",
+  "childPhenomenonList": [
+    {
+      "parentPhenomenon": "WiFi连不上"
+    },
+    {
+      "parentPhenomenon": "蓝牙连不上"
+    },
+    {
+      "parentPhenomenon": "ECU连不上"
+    },
+    {
+      "parentPhenomenon": "刷写失败"
+    },
+    {
+      "parentPhenomenon": "故障码问题"
+    },
+    {
+      "parentPhenomenon": "闪退"
+    },
+    {
+      "parentPhenomenon": "其他"
+    }
+  ]
+}]

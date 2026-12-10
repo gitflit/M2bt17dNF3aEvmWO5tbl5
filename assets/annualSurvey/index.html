@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width,initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>OBD信息</title>
+<style type="text/css">
+html,body,ul,ol,li,dl,dt,dd,table,tbody,tr,th,td,p,em{margin: 0;padding: 0;font-style: normal;list-style: none;-webkit-overflow-scrolling:touch;}
+.pre-container{padding: 0.9rem 1.5rem;background: #fff;}
+.pre-container p{font-size: 0.8rem;line-height: 1.5rem;}
+.pre-container p .clist{width: 100%;display: block}
+.pre-container .result{position: absolute;right: 1.5rem;top: 2rem;z-index: 10;}
+.pre-container .result img{width: 5rem;}
+.pre-container .bd{padding: 0.5rem 0;}
+.pre-container .bd table{width: 100%;padding: 0;border-collapse: collapse;}
+.pre-container .bd table:not(:first-child){margin-top: -1px;}
+.pre-container .bd th,
+.pre-container .bd td{border: 1px #7e7f80 solid;line-height: 1.3rem;padding: 0.5rem;text-align: left;}
+.pre-container .bd th{background: #f7f7f7;font-size: 0.8rem;}
+.pre-container .bd td{font-size: 0.7rem;}
+.pre-container .bd .t1{text-align: center;}
+.pre-container .bd .ecu span{    width: 100%; display: block;}
+.pre-container .bd input[type='checkbox']{width: 1.1rem;vertical-align: middle;margin: 0;}
+.pre-container .foot{text-align: center;margin: 2rem 0 1.5rem;}
+.pre-container .foot .ivu-btn span{font-size: 0.8rem;padding: 0.5rem;display: block;}
+.vertical-center-modal{display: flex;align-items: center;justify-content: center;}
+.vertical-center-modal .ivu-modal{top: 0;}
+.ivu-modal-footer{border: 0 !important;text-align: center !important;}
+.modalContent{font-size: 15px;}
+.modalContent p{margin-bottom: 5px;}
+.modalContent li{line-height:1.8;list-style-type: decimal;margin-left: 16px;}
+</style>
+<script src="assets/js/jquery.min.js"></script>
+<script src="assets/js/vue.min.js"></script>
+<script src="assets/js/html2canvas.min.js"></script>
+<!-- import stylesheet -->
+<link rel="stylesheet" href="https://unpkg.com/view-design/dist/styles/iview.css">
+<!-- import iView -->
+<script src="https://unpkg.com/view-design/dist/iview.min.js"></script>
+<script type="text/javascript">
+const baseSize = 32;
+// 设置 rem 函数
+function setRem () {
+    // 当前页面宽度相对于 750 宽的缩放比例，可根据自己需要修改。
+    const scale = document.documentElement.clientWidth / 750;
+    // 设置页面根节点字体大小
+    document.documentElement.style.fontSize = (baseSize * Math.min(scale, 2)) + 'px';
+}
+// 初始化
+setRem();
+// 改变窗口大小时重新设置 rem
+window.onresize = function () {
+    setRem()
+};
+</script>
+<body>
+<div id="app">
+    <div class="pre-detection" :class="{'NoPassResult': DetectionInfo.isPassTestResult== false}">
+        <div class="pre-container">
+            <div class="result">
+                <img src="http://121.41.0.142:20093/jaclt-api/fileupload/getImg?result=1" crossOrigin="anonymous" alt="合格" v-if="DetectionInfo.isPassTestResult== true">
+                <img src="http://121.41.0.142:20093/jaclt-api/fileupload/getImg?result=0" crossOrigin="anonymous" alt="不合格" v-else>
+            </div>
+            <div class="hd">
+<!--                <p>检测报告生成时间：{{DetectionInfo.dateTime}}</p>-->
+<!--                <p>检测人员：{{DetectionInfo.userName}}</p>-->
+                <p>{{DetectionInfo.oilType == '0' ? "柴油机" : "汽油机"}}检测报告表：</p>
+            </div>
+            <div class="bd">
+                <table>
+                    <thead>
+                    <tr>
+                        <th colspan="2">（1）车辆信息</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td colspan="2">VIN: {{DetectionInfo.vin}}</td>
+                    </tr>
+                    <tr v-for="(item,index) of DetectionInfo.ecuList" :key="index">
+                        <td width="34%" v-if="index == 0">ECU1（发动机）</td>
+                        <td width="34%" v-else>ECU2（后处理）</td>
+                        <td class="ecu">
+                            <span>CalID：{{item.ecuCallId}}</span>
+                            <span>CVN：{{item.ecuCVN}}</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <table>
+                    <thead>
+                    <tr>
+                        <th colspan="3">（2）检测信息</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td rowspan="4" width="20%" class="t1">OBD故障指示器</td>
+                        <td width="42%">OBD故障指示器</td>
+                        <td>
+                            <label><input type="checkbox" :checked="DetectionInfo.isOBDDctLight == true ? true : false" disabled />合格</label>
+                            <label><input type="checkbox" :checked="DetectionInfo.isOBDDctLight == false ? true : false" disabled />不合格</label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td rowspan="2">与OBD诊断仪通讯情况</td>
+                        <td><input type="checkbox" disabled :checked="DetectionInfo.isOBDDiagnosticConnect == true ? true : false"/>通讯成功</td>
+                    </tr>
+                    <tr>
+                        <td><input type="checkbox" disabled :checked="DetectionInfo.isOBDDiagnosticConnect == false ? true : false"/>通讯不成功</td>
+                    </tr>
+                    <tr>
+                        <td>OBD系统故障指示器点亮</td>
+                        <td>
+                            <label><input type="checkbox" disabled :checked="DetectionInfo.isOBDSystemDctLight == 1 ? true : false" />是</label>
+                            <label><input type="checkbox" disabled :checked="DetectionInfo.isOBDSystemDctLight == -1 ? true : false" />否</label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td rowspan="2" class="t1">就绪状态</td>
+                        <td>故障代码及故障信息（若故障指示器报警）</td>
+                        <td>
+                            <p>{{DetectionInfo.detectCodeList!== undefined && DetectionInfo.detectCodeList!== null && DetectionInfo.detectCodeList.length>0 ? DetectionInfo.detectCodeList.length : '0'}}个故障码：</p>
+                            <p v-for="(item,index) of DetectionInfo.detectCodeList" :key="index">
+                                <label>·{{item.code}}:</label>
+                                <span>{{item.content}}</span>
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>就绪状态未完成项目（未完成项>2为不合格）</td>
+                        <td>
+                            <p>
+                                <label><input type="checkbox" :checked="DetectionInfo.isUncompletedReady == -1 ? true : false" disabled />无</label>
+                                <label><input type="checkbox" :checked="DetectionInfo.isUncompletedReady == 1 ? true : false" disabled />有</label>
+                            </p>
+                            <p>如有填写一下项目</p>
+                            <p>
+                                <label class="clist" v-for="(item,index) of DetectionInfo.readyList" :key="index"><input type="checkbox" disabled :checked="item.status == true ? true : false" />{{item.itemName}}</label>
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="t1">其他信息</td>
+                        <td colspan="2">MIL灯点亮后行驶里程（km）：{{DetectionInfo.mileage}}</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="4" class="t1">检测结果</td>
+                        <td colspan="2">
+                            <label><input type="checkbox" :checked="DetectionInfo.isPassTestResult == true ? true : false" disabled />合格</label>
+                            <label><input type="checkbox" :checked="DetectionInfo.isPassTestResult == false ? true : false" disabled />不合格</label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td rowspan="2">是否需要复检</td>
+                        <td><input type="checkbox" :checked="DetectionInfo.isNeedRecheck == -1 ? true : false" disabled />否</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span><input type="checkbox" :checked="DetectionInfo.isNeedRecheck == 1 ? true : false" disabled />是</span>
+                            <em>复检内容：</em>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>复检结果</td>
+                        <td>
+                            <label><input type="checkbox" :checked="DetectionInfo.isPassRecheck == 1 ? true : false" disabled />合格</label>
+                            <label><input type="checkbox" :checked="DetectionInfo.isPassRecheck == -1 ? true : false" disabled />不合格</label>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <Modal
+            title="提示"
+            v-model="modalState"
+            :closable="false"
+            :mask-closable="false"
+            width="300"
+            class-name="vertical-center-modal"
+        >
+            <div class="modalContent" v-html="modalHtml"></div>
+            <div slot="footer">
+                <Button class="ivu-btn ivu-btn-primary" type="primary" size="large" @click="confirmModal">确定</Button>
+            </div>
+        </Modal>
+    </div>
+</div>
+<script type="text/javascript">
+let app = new Vue({
+    el: '#app',
+    data: {
+        DetectionInfo: {},
+        photoUrl: '',
+        IS: {
+            iOS: false, // 是否是IOS
+            android: false // 是否是安卓
+        },
+        modalState: false,
+        modalHtml: "",
+        modalContent: ""
+    },
+    mounted(){
+        const _this = this;
+        _this.InitUserAgent();
+        _this.InitLoadPreDetection();
+        window.getDetectionImgString = _this.getDetectionImgString;
+
+    },
+    methods: {
+        InitUserAgent(){ // 判断访问系统 - ios和android
+            const ua = navigator.userAgent.toLowerCase();
+            if (/iphone|ipad|ipod/.test(ua)) {
+                this.IS.iOS = true;
+            } else if (/android/.test(ua)) {
+                this.IS.android = true;
+            }
+        },
+        InitLoadPreDetection() { // 获取OBD年检报告并显示数据
+            const _this = this;
+            if (window.client) {
+                const AndroidCallData = window.client.getDetectionData();
+                if (typeof(AndroidCallData) == "string" ) {
+                    _this.DetectionInfo = JSON.parse(AndroidCallData);
+                } else {
+                    _this.DetectionInfo = AndroidCallData;
+                }
+            // } else {
+            //     const param = {
+            //         "dateTime":"2019年12月20日 11:11",
+            //         "userName":"测试001",
+            //         "vin":"",
+            //         "ecuList":[
+            //             {"ecuCallId":"xxxxxxxxxxxx"},
+            //             {"ecuCVN":"xxxxxxxxxxxx"}
+            //         ],
+            //         "isOBDDctLight": false,
+            //         "isOBDDiagnosticConnect":"true",
+            //         "isOBDSystemDctLight":"true",
+            //         "dectectCodeList":[
+            //             {"code":"P0001","content":"故障码内容"},
+            //             {"code":"P0002","content":"故障码内容"}
+            //         ],
+            //         "readyList":[
+            //             {"itemName":"SCR","status":true},
+            //             {"itemName":"POC","status":true}
+            //         ],
+            //         "oilType":0,
+            //         "mileage":1.23,
+            //         "isUncompleteReady":"true",
+            //         "isPassTestResult":"true",
+            //         "isNeedRecheck":"false",
+            //         "isPassRecheck":"true"
+            //     };
+            //     _this.DetectionInfo = param
+            }
+            if (_this.DetectionInfo.hasOwnProperty("isOBDDiagnosticConnect") == false || _this.DetectionInfo.isOBDDiagnosticConnect == false || _this.DetectionInfo.isOBDDiagnosticConnect == "false"){
+                _this.modalContent = `${_this.modalContent}<li>连接未完成，通讯不成功，请检查线路连接状况！</li>`;
+            }
+            if (_this.DetectionInfo.hasOwnProperty("vin") && !_this.DetectionInfo.vin){
+                _this.modalContent = `${_this.modalContent}<li>VIN未写入，请进入单元测试，进行发动机VIN写入！</li>`;
+            }
+            if (_this.DetectionInfo.isOBDDctLight == false || _this.DetectionInfo.isOBDDctLight == "false"){
+                _this.modalContent = `${_this.modalContent}<li>OBD故障指示器存在问题，请检查线路或仪表！</li>`;
+            }
+            if (_this.DetectionInfo.isOBDSystemDctLight == 1 || _this.DetectionInfo.isOBDSystemDctLight == "1"){
+                _this.modalContent = `${_this.modalContent}<li>存在排放相关故障码，请进行维修排查！</li>`;
+            }
+            let num = 0 // 判断就绪状态未完成项目勾选数量
+            _this.DetectionInfo.readyList.forEach(item =>{if(item.status) num++})
+            if ((_this.DetectionInfo.isUncompletedReady == 1 || _this.DetectionInfo.isUncompletedReady == "1") && num > 2 ){
+                _this.modalContent = `${_this.modalContent}<li>存在(SCR/POC/DOC/DPF)就绪状态未完成，请检查相关状态，使其部位达标！</li>`;
+            }
+            if (_this.modalContent && _this.modalContent.length > 15){
+                _this.modalState = true;
+                _this.modalHtml = `<p>OBD不合格的主要原因为：</p><ul>${_this.modalContent}</ul>`;
+            }
+            _this.$nextTick(function () {
+                _this.getScreenshot();
+            });
+        },
+        getScreenshot() { // 生成报告base64-图片
+            try{
+                let _this = this;
+                _this.photoShow = true;
+                window.pageYOffset = 0;
+                document.documentElement.scrollTop = 0;
+                document.body.scrollTop = 0;
+                $('html ,body').animate({scrollTop: 0}, 300);
+                // 声明一个画布元素,存储需下载图片范围
+                // let canvas = document.createElement("canvas");
+                // 获取需下载范围元素
+                const el = $(".pre-detection");
+                // // 图片高度
+                // let w = parseInt(el.width());
+                // // 图片宽度
+                // let h = parseInt(el.height());
+                // // 声明画布宽高
+                // canvas.width = w;
+                // canvas.height = h;
+                // canvas.style.width = w + "px";
+                // canvas.style.height = h + "px";
+                setTimeout(function () {
+                    html2canvas(el, {
+                        useCORS: true, // 允许图片跨域
+                        taintTest: true, // 在渲染前测试图片
+                        width: document.body.clientWidth,
+                        height: document.body.clientHeight,
+                    })
+                    .then(canvas => {
+                        _this.photoUrl = canvas.toDataURL('image/png', 1.0);
+                    });
+                }, 1000)
+            }catch(err){
+                console.log(err)
+            }
+        },
+        getDetectionImgString() {
+            return this.photoUrl;
+        },
+        confirmModal(){
+            this.modalState = false;
+        }
+    }
+});
+</script>
+</body>
+</html>

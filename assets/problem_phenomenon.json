@@ -1,0 +1,46 @@
+[
+  {
+    "parentPhenomenon": "诊断仪硬件问题",
+    "childPhenomenonList": [
+
+    ]
+  },
+  {
+    "parentPhenomenon": "APP连接及使用问题",
+    "childPhenomenonList": [
+      {
+        "parentPhenomenon": "安全验证失败"
+      },
+      {
+        "parentPhenomenon": "连接诊断仪失败"
+      },
+      {
+        "parentPhenomenon": "设备没有响应"
+      },
+      {
+        "parentPhenomenon": "刷写失败"
+      },
+      {
+        "parentPhenomenon": "诊断盒与应用不匹配"
+      },
+      {
+        "parentPhenomenon": "检查不到指定盒子WIFI"
+      },
+      {
+        "parentPhenomenon": "无法连接盒子WIFI"
+      },
+      {
+        "parentPhenomenon": "连接失败"
+      },
+      {
+        "parentPhenomenon": "连接异常"
+      },
+      {
+        "parentPhenomenon": "ECU连接失败"
+      }
+    ]
+  },
+  {
+    "parentPhenomenon": "车辆诊断维修问题"
+  }
+]

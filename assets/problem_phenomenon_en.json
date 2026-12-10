@@ -1,0 +1,46 @@
+[
+  {
+    "parentPhenomenon": "Hardware Problems of Diagnostic Instrument",
+    "childPhenomenonList": [
+
+    ]
+  },
+  {
+    "parentPhenomenon": "APP Connection and Usage Problems",
+    "childPhenomenonList": [
+      {
+        "parentPhenomenon": "Failure of security validation"
+      },
+      {
+        "parentPhenomenon": "Failure to connect diagnostic instrument"
+      },
+      {
+        "parentPhenomenon": "The device did not respond."
+      },
+      {
+        "parentPhenomenon": "Brush failure"
+      },
+      {
+        "parentPhenomenon": "Mismatch between diagnostic box and Application"
+      },
+      {
+        "parentPhenomenon": "Failure to check the specified box WIFI"
+      },
+      {
+        "parentPhenomenon": "Unable to connect box WIFI"
+      },
+      {
+        "parentPhenomenon": "connection failed"
+      },
+      {
+        "parentPhenomenon": "Connection exception"
+      },
+      {
+        "parentPhenomenon": "ECU Connection Failure"
+      }
+    ]
+  },
+  {
+    "parentPhenomenon": "Vehicle Diagnostic Maintenance"
+  }
+]
